@@ -1,0 +1,65 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>擦开 · 雾玻璃</title>
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' fill='%23070b10'/%3E%3Cpath d='M6 12c4-4 8 4 12 0s6-1 8 1' stroke='%23dfe8f4' stroke-width='1.4' fill='none' stroke-linecap='round'/%3E%3Cpath d='M6 19c4-3 7 3 11 0s6-1 9 1' stroke='%23dfe8f4' stroke-width='1.4' fill='none' stroke-linecap='round' opacity='.55'/%3E%3C/svg%3E">
+<link rel="stylesheet" href="./css/style.css">
+<script type="importmap">
+{ "imports": { "three": "../vendor/three.module.js" } }
+</script>
+</head>
+<body>
+
+<div class="stage"><canvas id="stage-canvas"></canvas></div>
+<div class="grain"></div>
+<div class="vignette"></div>
+
+<section id="boot" class="boot">
+  <div class="boot-body">
+    <p class="kicker">雾正在结上</p>
+    <h1>擦开<em>一块</em></h1>
+    <p class="lede">
+      外面在下雨，玻璃起雾了，什么都看不清。<br>
+      把手贴上去擦一擦 —— 雾会记住你擦过的地方，也会慢慢重新合上。
+    </p>
+    <div class="boot-actions">
+      <button id="btn-cam" class="btn solid">允许摄像头</button>
+      <button id="btn-skip" class="btn">用鼠标擦</button>
+    </div>
+    <p class="boot-status" id="boot-status"></p>
+  </div>
+</section>
+
+<aside class="hud" id="hud" aria-hidden="true">
+  <div class="hud-item">
+    <span class="hud-lab">手</span>
+    <span class="hud-val" id="hud-gesture">待机</span>
+  </div>
+  <div class="hud-item">
+    <span class="hud-lab">擦开</span>
+    <span class="hud-val mono" id="hud-open">0%</span>
+  </div>
+  <div class="hud-item">
+    <span class="hud-lab">声</span>
+    <span class="hud-val" id="hud-sound">开</span>
+  </div>
+</aside>
+
+<div class="cam-panel" id="cam-panel" hidden>
+  <div class="cam-frame">
+    <video id="cam" playsinline muted></video>
+    <canvas id="cam-overlay" width="336" height="252"></canvas>
+  </div>
+  <span class="cam-label mono" id="cam-label">手 · 待机</span>
+</div>
+
+<p class="caption" id="caption"></p>
+<div class="timer-bar" id="timer-bar" hidden><i></i></div>
+
+<noscript><p class="noscript">这个场景需要启用 JavaScript。</p></noscript>
+
+<script type="module" src="./js/main.js"></script>
+</body>
+</html>

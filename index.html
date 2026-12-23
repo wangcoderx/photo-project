@@ -1,0 +1,530 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="color-scheme" content="dark">
+<title>影像集　PhotoProject</title>
+<meta name="description" content="用你自己的照片做的三件东西：雨夜草坪画 Z 召唤闪电、雪地画圆让一片雪停下、以及一块可以擦开的雾玻璃。">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' fill='%230A0A0B'/%3E%3Crect x='7' y='9' width='18' height='14' fill='none' stroke='%23E9E6E1' stroke-width='1.4'/%3E%3Ccircle cx='16' cy='16' r='3' fill='%23D9631E'/%3E%3C/svg%3E">
+<style>
+:root{
+  --bg:#0A0A0B;
+  --ink:#E9E6E1;
+  --mute:#79766F;
+  --dim:#4A4741;
+  --line:rgba(233,230,225,.13);
+  --accent:#D9631E;
+  --serif:"Songti SC","Source Han Serif SC","STSong",serif;
+  --sans:"PingFang SC","Hiragino Sans GB","Microsoft YaHei",sans-serif;
+  --mono:ui-monospace,"SF Mono",Menlo,Consolas,monospace;
+}
+*{margin:0;padding:0;box-sizing:border-box}
+html{-webkit-text-size-adjust:100%}
+body{
+  background:var(--bg);color:var(--ink);
+  font-family:var(--sans);font-size:14px;line-height:1.85;
+  -webkit-font-smoothing:antialiased;
+}
+a{color:inherit;text-decoration:none}
+img{display:block;width:100%;height:100%;object-fit:cover}
+button{font-family:inherit}
+
+.wrap{max-width:1160px;margin:0 auto;padding:0 40px}
+
+/* ── 顶栏 ── */
+.bar{
+  display:flex;align-items:baseline;justify-content:space-between;gap:20px;
+  padding:26px 0 22px;border-bottom:1px solid var(--line);
+}
+.mark{font-family:var(--mono);font-size:11px;letter-spacing:.34em;text-indent:.34em}
+.meta{font-family:var(--mono);font-size:11px;letter-spacing:.22em;color:var(--mute)}
+
+/* ── 头 ── */
+.hero{padding:clamp(56px,9vh,104px) 0 clamp(40px,6vh,64px)}
+.kicker{
+  font-family:var(--mono);font-size:11px;letter-spacing:.3em;color:var(--accent);
+  text-indent:.3em;
+}
+.hero h1{
+  font-family:var(--serif);font-weight:600;
+  font-size:clamp(62px,10.5vw,132px);line-height:.98;letter-spacing:.1em;
+  margin:22px 0 0 -5px;
+}
+.lede{
+  margin-top:26px;max-width:44em;
+  font-size:14.5px;line-height:2.1;color:#B6B1A8;letter-spacing:.02em;
+}
+.lede b{font-weight:400;color:var(--ink)}
+
+/* ── 图库 ── */
+.gallery{padding:clamp(30px,4.6vh,52px) 0;border-bottom:1px solid var(--line)}
+.g-head{display:flex;align-items:baseline;justify-content:space-between;gap:16px 32px;flex-wrap:wrap}
+.g-head h2{font-family:var(--serif);font-weight:600;font-size:22px;letter-spacing:.12em}
+.g-head p{font-size:12.5px;line-height:2.05;color:var(--mute);max-width:40em}
+
+.tabs{display:flex;align-items:center;gap:10px;flex-wrap:wrap;margin-top:22px}
+.tab{
+  appearance:none;background:transparent;color:var(--mute);cursor:pointer;
+  font-family:var(--mono);font-size:11.5px;letter-spacing:.12em;
+  border:1px solid var(--line);padding:9px 14px;
+  display:inline-flex;align-items:center;gap:9px;
+  transition:color .3s ease,border-color .3s ease,background .3s ease;
+}
+.tab b{font-weight:400;color:var(--dim);transition:color .3s ease}
+.tab .dot{width:5px;height:5px;border-radius:50%;background:var(--accent);opacity:0;transition:opacity .3s ease}
+.tab:hover{color:var(--ink);border-color:rgba(233,230,225,.3)}
+.tab.on{color:var(--ink);border-color:rgba(217,99,30,.7);background:rgba(217,99,30,.07)}
+.tab.on b{color:var(--accent)}
+.tab.on .dot{opacity:1}
+.tab-hint{
+  margin-left:auto;font-family:var(--mono);font-size:10.5px;letter-spacing:.08em;
+  color:var(--dim);line-height:1.9;
+}
+
+.g-body{
+  display:grid;grid-template-columns:minmax(0,1fr) 292px;
+  gap:clamp(18px,3vw,34px);margin-top:22px;align-items:start;
+}
+.g-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(84px,1fr));gap:10px}
+.ph{
+  position:relative;aspect-ratio:1;overflow:hidden;background:#121212;
+  outline:1px solid var(--line);outline-offset:-1px;
+}
+.ph img{filter:saturate(.96);transition:transform .8s cubic-bezier(.16,.8,.24,1)}
+.ph:hover img{transform:scale(1.06)}
+.ph-del{
+  position:absolute;top:5px;right:5px;width:20px;height:20px;line-height:18px;
+  border:0;background:rgba(10,10,11,.72);color:#E9E6E1;font-size:13px;
+  cursor:pointer;opacity:0;transition:opacity .25s ease,color .25s ease;
+}
+.ph:hover .ph-del,.ph:focus-within .ph-del{opacity:1}
+.ph-del:hover{color:var(--accent)}
+@media (hover:none){.ph-del{opacity:1}}
+.g-empty{
+  grid-column:1/-1;border:1px dashed var(--line);padding:30px 20px;text-align:center;
+  font-size:12.5px;line-height:2;color:var(--mute);
+}
+.g-empty b{font-weight:400;color:var(--ink)}
+
+.drop{
+  display:flex;flex-direction:column;align-items:center;justify-content:center;gap:8px;
+  border:1px dashed rgba(233,230,225,.24);padding:26px 18px;cursor:pointer;
+  text-align:center;transition:border-color .3s ease,background .3s ease;
+}
+.drop:hover,.drop.over{border-color:rgba(217,99,30,.7);background:rgba(217,99,30,.06)}
+.drop strong{font-weight:400;font-size:13px;letter-spacing:.04em;color:#C9C4BB}
+.drop em{font-style:normal;font-family:var(--mono);font-size:10.5px;letter-spacing:.06em;color:var(--dim);line-height:1.9}
+.g-status{
+  margin-top:12px;font-family:var(--mono);font-size:10.5px;letter-spacing:.08em;
+  color:var(--mute);min-height:1.6em;
+}
+.g-status.err{color:#C2503A}
+.g-actions{margin-top:14px}
+.btn-ghost{
+  appearance:none;background:transparent;border:1px solid var(--line);color:var(--mute);
+  font-family:var(--mono);font-size:10.5px;letter-spacing:.12em;padding:8px 12px;
+  cursor:pointer;transition:color .3s ease,border-color .3s ease;
+}
+.btn-ghost:hover{color:var(--accent);border-color:rgba(217,99,30,.6)}
+
+/* ── 列表 ── */
+.list{border-bottom:1px solid var(--line)}
+.row{
+  display:grid;
+  grid-template-columns:52px minmax(0,1fr) 40%;
+  align-items:start;gap:clamp(20px,3.4vw,44px);
+  padding:clamp(26px,3.6vh,38px) 0;
+  border-top:1px solid var(--line);
+  position:relative;
+  transition:background .45s ease;
+}
+.row:hover{background:rgba(233,230,225,.028)}
+.no{
+  font-family:var(--mono);font-size:12px;letter-spacing:.12em;color:var(--dim);
+  padding-top:11px;transition:color .35s ease;
+}
+.row:hover .no{color:var(--accent)}
+
+.txt{min-width:0}
+.txt h2{
+  font-family:var(--serif);font-weight:600;
+  font-size:clamp(21px,2.3vw,28px);letter-spacing:.09em;line-height:1.4;
+}
+.en{
+  display:block;margin-top:8px;
+  font-family:var(--mono);font-size:11px;letter-spacing:.18em;color:var(--dim);
+}
+.desc{margin-top:14px;font-size:13.5px;line-height:2;color:#9C978E;max-width:30em}
+.tags{
+  display:flex;align-items:center;gap:8px;flex-wrap:wrap;
+  margin-top:18px;
+}
+.tags span{
+  font-family:var(--mono);font-size:10.5px;letter-spacing:.14em;
+  color:var(--mute);border:1px solid var(--line);padding:3px 9px;
+}
+.go{
+  margin-left:auto;flex:none;font-style:normal;
+  font-size:12px;letter-spacing:.2em;color:var(--ink);
+  display:inline-flex;align-items:center;gap:8px;
+  transition:color .35s ease;
+}
+.go i{
+  font-style:normal;display:inline-block;
+  transition:transform .45s cubic-bezier(.16,.8,.24,1);
+}
+.row:hover .go{color:var(--accent)}
+.row:hover .go i{transform:translate(4px,-4px)}
+
+.shot{
+  aspect-ratio:2.02/1;overflow:hidden;background:#111;
+  outline:1px solid var(--line);outline-offset:-1px;
+}
+.shot img{
+  filter:brightness(.74) saturate(.92);
+  transform:scale(1.001);
+  transition:filter .7s ease,transform 1.5s cubic-bezier(.16,.8,.24,1);
+}
+.row:hover .shot img{filter:brightness(1) saturate(1);transform:scale(1.035)}
+
+/* ── 尾 ── */
+footer{
+  display:grid;grid-template-columns:minmax(0,1fr) auto;
+  gap:clamp(24px,4vw,60px);align-items:start;
+  padding:44px 0 56px;
+}
+footer p{font-size:12.5px;line-height:2.15;color:var(--mute);max-width:40em}
+footer p b{font-weight:400;color:#A8A39A}
+code{
+  display:block;font-family:var(--mono);font-size:12px;line-height:2;
+  color:#C9C4BB;border-left:1px solid var(--line);padding-left:16px;
+  white-space:pre;
+}
+code em{font-style:normal;color:var(--accent)}
+code.inl{display:inline;padding:0;border:0;color:#C9C4BB}
+
+/* ── 动效 ── */
+@keyframes rise{from{opacity:0;transform:translateY(16px)}to{opacity:1;transform:none}}
+.hero>*,.row{animation:rise .9s cubic-bezier(.16,.8,.24,1) both}
+.hero h1{animation-delay:.06s}
+.hero .lede{animation-delay:.12s}
+.row:nth-child(1){animation-delay:.18s}
+.row:nth-child(2){animation-delay:.26s}
+.row:nth-child(3){animation-delay:.34s}
+.kicker{animation-delay:.02s}
+
+@media (prefers-reduced-motion:reduce){
+  *{animation:none!important;transition:none!important}
+}
+
+/* ── 窄屏 ── */
+@media (max-width:860px){
+  .wrap{padding:0 22px}
+  .row{grid-template-columns:34px minmax(0,1fr);gap:14px 16px;align-items:start}
+  .no{padding-top:6px}
+  .shot{grid-column:1/-1;margin-top:20px;order:3}
+  .desc{max-width:none}
+  .g-body{grid-template-columns:1fr}
+  .tab-hint{margin-left:0;width:100%}
+  footer{grid-template-columns:1fr}
+  code{padding-left:0;border-left:0;border-top:1px solid var(--line);padding-top:14px}
+}
+</style>
+</head>
+<body>
+
+<div class="wrap">
+
+  <header class="bar">
+    <span class="mark">PHOTO PROJECT</span>
+    <span class="meta" id="bar-meta">三件　/　2026</span>
+  </header>
+
+  <section class="hero">
+    <p class="kicker">用你自己的照片</p>
+    <h1>影像集</h1>
+    <p class="lede">
+      同一批照片的三种出现方式：落在雨里、落在雪里、<b>被擦开</b>。<br>
+      照片由你决定 —— 在下面换一套图库，三个作品会一起跟着换。摄像头可选，不授权就用鼠标。
+    </p>
+  </section>
+
+  <section class="gallery" aria-labelledby="g-title">
+    <div class="g-head">
+      <h2 id="g-title">图库</h2>
+      <p>三个作品共用同一套照片。上传的照片只保存在这台设备的浏览器里，不会发到任何服务器。</p>
+    </div>
+
+    <div class="tabs" role="tablist" aria-label="选择图库">
+      <button class="tab" id="tab-default" data-source="default" role="tab" aria-selected="false">
+        <span class="dot"></span>默认图库 <b id="count-default">—</b>
+      </button>
+      <button class="tab" id="tab-upload" data-source="upload" role="tab" aria-selected="false">
+        <span class="dot"></span>我的照片 <b id="count-upload">0</b>
+      </button>
+      <span class="tab-hint" id="tab-hint">默认图库来自站点根目录 img/</span>
+    </div>
+
+    <div class="g-body">
+      <div class="g-grid" id="g-grid" aria-live="polite"></div>
+
+      <div class="g-side">
+        <label class="drop" id="drop">
+          <input id="file" type="file" accept="image/*" multiple hidden>
+          <strong>拖入照片，或点击选择</strong>
+          <em>JPG / PNG / WebP · 自动压缩到 2400px<br>可多选 · 建议一次 10～30 张</em>
+        </label>
+        <p class="g-status" id="g-status" aria-live="polite"></p>
+        <div class="g-actions">
+          <button class="btn-ghost" id="btn-clear" hidden>清空我的照片</button>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <main class="list">
+
+    <a class="row" href="./RainZSummon/index.html">
+      <span class="no">01</span>
+      <div class="txt">
+        <h2>画一个 Z · 雨中召唤</h2>
+        <span class="en">RAINZSUMMON</span>
+        <p class="desc">雨夜的草坪，雨下得没有停过。对着镜头画一个 Z，天会劈下一道闪电，击中一颗正要落下的雨滴 —— 慢镜头里它炸成三千颗水珠，再拼成一张你图库里的照片。</p>
+        <p class="tags">
+          <span>手势识别</span><span>Three.js</span><span>慢动作</span>
+          <em class="go">进入 <i>↗</i></em>
+        </p>
+      </div>
+      <div class="shot"><img src="./cover/rain.jpg" alt="雨版：闪电劈中雨滴的瞬间"></div>
+    </a>
+
+    <a class="row" href="./SnowZSummon/index.html">
+      <span class="no">02</span>
+      <div class="txt">
+        <h2>画一个圆 · 雪中停下</h2>
+        <span class="en">SNOWZSUMMON</span>
+        <p class="desc">同一套骨架的雪版。画一个圆，满天雪照旧落着，只有一片逆着风停住；闷闪之后它转起来，到顶速崩开，冰屑拼回一张图，最后照片平躺落进雪里，被雪一片片盖住。</p>
+        <p class="tags">
+          <span>手势识别</span><span>冻结场</span><span>冰晶模型</span>
+          <em class="go">进入 <i>↗</i></em>
+        </p>
+      </div>
+      <div class="shot"><img src="./cover/snow.jpg" alt="雪版：悬停的六角冰晶"></div>
+    </a>
+
+    <a class="row" href="./FogGlass/index.html">
+      <span class="no">03</span>
+      <div class="txt">
+        <h2>擦开一块 · 雾玻璃</h2>
+        <span class="en">FOGGLASS</span>
+        <p class="desc">夜里有雨，玻璃起了一层雾。手贴上去擦，擦开的地方露出窗外的照片；停久了雾会慢慢合回来。擦满一半，整块玻璃就散了雾 —— 照片留在那里，等你让它重新起雾。</p>
+        <p class="tags">
+          <span>手势擦除</span><span>擦除贴图</span><span>雨珠</span>
+          <em class="go">进入 <i>↗</i></em>
+        </p>
+      </div>
+      <div class="shot"><img src="./cover/fog.jpg" alt="雾玻璃：擦开一块看见照片"></div>
+    </a>
+
+  </main>
+
+  <footer>
+    <p id="run-note">
+      <b>这几个不能双击打开。</b>摄像头只在 <code class="inl">localhost</code> 下被允许，
+      ES module 在 <code class="inl">file://</code> 下也会被拦。必须在项目根目录起一次服务，三个作品才能共用图库。
+    </p>
+    <code id="run-cmd">cd photo-project
+<em>python3</em> tools/serve.py 8800
+→ http://localhost:8800</code>
+  </footer>
+
+</div>
+
+<script type="module">
+import {
+  getDefaults, getUploads, currentSource, setSource,
+  addFiles, deleteUpload, clearUploads
+} from './js/gallery.js';
+
+const grid = document.getElementById('g-grid');
+const file = document.getElementById('file');
+const drop = document.getElementById('drop');
+const statusEl = document.getElementById('g-status');
+const clearBtn = document.getElementById('btn-clear');
+const hint = document.getElementById('tab-hint');
+const barMeta = document.getElementById('bar-meta');
+const tabs = [...document.querySelectorAll('.tab')];
+
+let source = currentSource();
+let defaults = [];
+let uploads = [];
+let working = false;
+
+function say(text, isErr) {
+  statusEl.textContent = text || '';
+  statusEl.classList.toggle('err', !!isErr);
+}
+
+function render() {
+  const useUpload = source === 'upload';
+
+  tabs.forEach(tab => {
+    const on = tab.dataset.source === source;
+    tab.classList.toggle('on', on);
+    tab.setAttribute('aria-selected', on ? 'true' : 'false');
+  });
+  document.getElementById('count-default').textContent = defaults.length || '—';
+  document.getElementById('count-upload').textContent = uploads.length || 0;
+
+  const list = useUpload ? uploads : defaults;
+  grid.innerHTML = '';
+
+  if (!list.length) {
+    const empty = document.createElement('div');
+    empty.className = 'g-empty';
+    empty.innerHTML = useUpload
+      ? '这里还没有照片。<b>上传几张</b>，三个作品就会用你的照片；空着的时候仍会继续用默认图库。'
+      : '默认图库是空的。把照片放进项目根目录的 <b>img/</b>，再运行 <b>node tools/build-manifest.js</b>。';
+    grid.appendChild(empty);
+  } else {
+    list.forEach(item => {
+      const fig = document.createElement('figure');
+      fig.className = 'ph';
+      fig.title = item.name;
+      const img = document.createElement('img');
+      img.src = item.url;
+      img.alt = item.name;
+      img.loading = 'lazy';
+      img.decoding = 'async';
+      fig.appendChild(img);
+      if (item.source === 'upload') {
+        const del = document.createElement('button');
+        del.className = 'ph-del';
+        del.dataset.del = item.id;
+        del.type = 'button';
+        del.setAttribute('aria-label', '删除这张照片');
+        del.textContent = '×';
+        fig.appendChild(del);
+      }
+      grid.appendChild(fig);
+    });
+  }
+
+  if (useUpload) {
+    hint.textContent = uploads.length
+      ? `我的照片 ${uploads.length} 张 · 只存在这台设备`
+      : '上传后启用；为空时作品继续用默认图库';
+    barMeta.textContent = uploads.length
+      ? `图库 · 我的照片 ${uploads.length} 张`
+      : '图库 · 默认图库';
+  } else {
+    hint.textContent = '默认图库来自站点根目录 img/ · 部署时随站点一起发布';
+    barMeta.textContent = `图库 · 默认 ${defaults.length} 张`;
+  }
+
+  clearBtn.hidden = uploads.length === 0;
+}
+
+async function refresh() {
+  defaults = await getDefaults();
+  uploads = await getUploads();
+  if (source === 'upload' && !uploads.length && !working) {
+    /* 照片被删空了：宁可退回默认，也不让三个作品拿到空列表 */
+    source = 'default';
+    setSource('default');
+  }
+  render();
+}
+
+tabs.forEach(tab => {
+  tab.addEventListener('click', () => {
+    source = tab.dataset.source;
+    setSource(source);
+    render();
+    if (source === 'upload' && !uploads.length) file.click();
+  });
+});
+
+async function handleFiles(files) {
+  if (!files || !files.length || working) return;
+  working = true;
+  say('正在添加…');
+  try {
+    const r = await addFiles(files);
+    if (r.ok) {
+      source = 'upload';
+      setSource('upload');
+      const bits = [`已添加 ${r.ok} 张`];
+      if (r.fail) bits.push(`${r.fail} 张无法读取`);
+      if (r.skipped) bits.push(`${r.skipped} 个不是图片`);
+      say(bits.join('，') + ' · 进入作品即生效');
+    } else {
+      say('没有可用的照片（HEIC 等格式浏览器可能无法解码）', true);
+    }
+  } catch (e) {
+    say('这个浏览器无法保存照片（' + (e && e.message ? e.message : '未知错误') + '）', true);
+  }
+  working = false;
+  await refresh();
+}
+
+file.addEventListener('change', () => {
+  handleFiles(file.files);
+  file.value = '';
+});
+
+['dragenter', 'dragover'].forEach(ev => {
+  drop.addEventListener(ev, e => {
+    e.preventDefault();
+    drop.classList.add('over');
+  });
+});
+['dragleave', 'drop'].forEach(ev => {
+  drop.addEventListener(ev, e => {
+    e.preventDefault();
+    drop.classList.remove('over');
+  });
+});
+drop.addEventListener('drop', e => {
+  if (e.dataTransfer && e.dataTransfer.files) handleFiles(e.dataTransfer.files);
+});
+
+grid.addEventListener('click', async e => {
+  const btn = e.target.closest('.ph-del');
+  if (!btn) return;
+  btn.disabled = true;
+  try {
+    await deleteUpload(btn.dataset.del);
+    say('已删除 1 张');
+  } catch (err) {
+    say('删除失败', true);
+  }
+  await refresh();
+});
+
+clearBtn.addEventListener('click', async () => {
+  if (!uploads.length) return;
+  if (!confirm(`清空我的照片（${uploads.length} 张）？这不会影响默认图库。`)) return;
+  clearBtn.disabled = true;
+  try {
+    await clearUploads();
+    say('已清空我的照片');
+  } catch (err) {
+    say('清空失败', true);
+  }
+  clearBtn.disabled = false;
+  await refresh();
+});
+
+const rows = [...document.querySelectorAll('.row')];
+addEventListener('keydown', e => {
+  const n = Number(e.key);
+  if (n >= 1 && n <= rows.length) location.href = rows[n - 1].getAttribute('href');
+});
+
+refresh();
+</script>
+
+</body>
+</html>

@@ -1,0 +1,67 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>画一个圆 · 雪中停下</title>
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' fill='%23070b12'/%3E%3Cpath d='M16 5v22M6.5 10.5l19 11M25.5 10.5l-19 11' stroke='%23dfe9ff' stroke-width='1.6'/%3E%3C/svg%3E">
+<link rel="stylesheet" href="./css/style.css">
+<script type="importmap">
+{ "imports": { "three": "../vendor/three.module.js" } }
+</script>
+</head>
+<body>
+
+<div id="stage" class="stage"></div>
+<div class="grain"></div>
+<div class="vignette"></div>
+<div id="flash" class="flash"></div>
+<canvas id="draw-layer" class="draw-layer"></canvas>
+
+<section id="boot" class="boot">
+  <div class="boot-body">
+    <p class="kicker">雪正在落下</p>
+    <h1>画一个<em>圆</em></h1>
+    <p class="lede">
+      抬手，在空中绕一个圈，回到起点。<br>
+      圆一点、扁一点都行 —— 闭合了，雪就为你停一片。
+    </p>
+    <div class="boot-actions">
+      <button id="btn-cam" class="btn solid">允许摄像头</button>
+      <button id="btn-skip" class="btn">不用摄像头</button>
+    </div>
+    <p class="boot-status" id="boot-status"></p>
+  </div>
+</section>
+
+<aside class="hud" id="hud" aria-hidden="true">
+  <div class="hud-item">
+    <span class="hud-lab">手势</span>
+    <span class="hud-val" id="hud-gesture">等一片雪</span>
+  </div>
+  <div class="hud-item">
+    <span class="hud-lab">风</span>
+    <span class="hud-val mono" id="hud-wind">3.2 m/s</span>
+  </div>
+  <div class="hud-item">
+    <span class="hud-lab">声</span>
+    <span class="hud-val" id="hud-sound">开</span>
+  </div>
+</aside>
+
+<div class="cam-panel" id="cam-panel" hidden>
+  <div class="cam-frame">
+    <video id="cam" playsinline muted></video>
+    <canvas id="cam-overlay" width="336" height="252"></canvas>
+  </div>
+  <span class="cam-label mono" id="cam-label">手 · 待机</span>
+</div>
+
+<p class="caption" id="caption"></p>
+<div class="timer-bar" id="timer-bar" hidden><i></i></div>
+
+<noscript><p class="noscript">这个场景需要启用 JavaScript。</p></noscript>
+
+<script type="module" src="./js/main.js"></script>
+</body>
+</html>
